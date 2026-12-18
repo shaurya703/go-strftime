@@ -222,6 +222,38 @@ func TestFormat_Century(t *testing.T) {
 		}
 	}
 }
+
+func TestFormat_TwoDigitYear(t *testing.T) {
+	for _, tt := range []struct {
+		year int
+		want string
+	}{
+		{-2009, "91"},
+		{-101, "99"},
+		{-100, "00"},
+		{-99, "01"},
+		{-5, "95"},
+		{-1, "99"},
+		{0, "00"},
+		{1, "01"},
+		{99, "99"},
+		{2009, "09"},
+		{10000, "00"},
+	} {
+		date := time.Date(tt.year, 3, 4, 0, 0, 0, 0, time.UTC)
+		for _, format := range []string{"%y", "%g"} {
+			if got := strftime.Format(format, date); got != tt.want {
+				t.Errorf("year %d: Format(%q) = %q, want %q", tt.year, format, got, tt.want)
+			}
+		}
+		for _, format := range []string{"%D", "%x"} {
+			if got, want := strftime.Format(format, date), "03/04/"+tt.want; got != want {
+				t.Errorf("year %d: Format(%q) = %q, want %q", tt.year, format, got, want)
+			}
+		}
+	}
+}
+
 func TestParse(t *testing.T) {
 	for _, test := range timeTests {
 		if got, err := strftime.Parse(test.format, test.time); err != nil && test.layout != "" {

@@ -75,7 +75,14 @@ func AppendFormat(dst []byte, fmt string, t time.Time) []byte {
 			dst = append(dst, t.Format(".000000000")[1:]...)
 			return nil
 		case 'y':
-			dst = t.AppendFormat(dst, "06")
+			dst = appendInt2(dst, year2(t.Year()), 0)
+			return nil
+		case 'D', 'x':
+			dst = appendInt2(dst, int(t.Month()), 0)
+			dst = append(dst, '/')
+			dst = appendInt2(dst, t.Day(), 0)
+			dst = append(dst, '/')
+			dst = appendInt2(dst, year2(t.Year()), 0)
 			return nil
 		case 'Y':
 			dst = t.AppendFormat(dst, "2006")
@@ -99,7 +106,7 @@ func AppendFormat(dst []byte, fmt string, t time.Time) []byte {
 			return nil
 		case 'g':
 			y, _ := t.ISOWeek()
-			dst = year(y).AppendFormat(dst, "06")
+			dst = appendInt2(dst, year2(y), 0)
 			return nil
 		case 'G':
 			y, _ := t.ISOWeek()
@@ -307,6 +314,16 @@ func buffer(format string) (buf []byte) {
 
 func year(y int) time.Time {
 	return time.Date(y, time.January, 1, 0, 0, 0, 0, time.UTC)
+}
+
+// year2 returns the last two digits of year, as year % 100 rounded down,
+// so that century(year)*100 + year2(year) == year for negative years too.
+func year2(y int) int {
+	y %= 100
+	if y < 0 {
+		y += 100
+	}
+	return y
 }
 
 func century(t time.Time) int {
